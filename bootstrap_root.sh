@@ -29,6 +29,22 @@ chmod 644 commonenv
 cd -
 
 echo "****************************************************************************"
+echo "Put common scripts in /usr/local/sbin"
+echo "****************************************************************************"
+cp -v ./usr_local_sbin/* /usr/local/sbin
+cd /usr/local/sbin
+chmod 750 update_cloudflare_ips.sh
+cd -
+
+echo "****************************************************************************"
+echo "Put common files in /usr/local/etc"
+echo "****************************************************************************"
+cp -v ./usr_local_etc/* /usr/local/etc
+cd /usr/local/etc
+chmod 644 apache.env
+cd -
+
+echo "****************************************************************************"
 echo "Put custom environment scripts in /etc/profile.d"
 echo "****************************************************************************"
 cp -v ./etc_profile_d/* /etc/profile.d
