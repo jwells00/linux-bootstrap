@@ -24,6 +24,11 @@ cp -v ./home/.vimrc ~
 cd ~
 chmod 644 .vimrc
 cd -
+#
+cp -v ./home/.inputrc ~
+cd ~
+chmod 644 .inputrc
+cd -
 
 echo "----------------------------------------------------------------------------"
 echo 'Put Git "how-to" cheat sheets in ~/repos'
