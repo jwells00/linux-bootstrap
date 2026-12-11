@@ -1,0 +1,14 @@
+#
+# Configuration file for the GNU Readline library.
+# These settings handle keyboard input, command-line editing, and history for
+# Bash and other interactive applications (like Python, GDB). It is primarily
+# used to define custom key bindings, map terminal keys (e.g., Home/End), and
+# configure behavior like case-insensitive completion.
+#
+# Note that most (all?) of the directive in this file can be run interactively
+# by as a command-line argument to the bind command.  Ex:
+#      bind 'set enable-bracketed-paste off'
+#
+
+# Disable highlighted pasted text in the current terminal window
+set enable-bracketed-paste off
