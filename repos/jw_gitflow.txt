@@ -2,6 +2,10 @@
 --------------------------------------------------------------------------------
 JW Gitflow for Servers
 --------------------------------------------------------------------------------
+# Just run "gitsync.sh" sitting in any repo to follow JW flow.
+# (see extensive internal documentation comment in script source code in ~/bin)
+gitsync.sh
+
 # Tell me if I am behind or ahead of the remote repo, or have untracked changes:
 git fetch origin && git status
 

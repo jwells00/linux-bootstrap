@@ -50,6 +50,11 @@ git commit -m "Changed something." [file.txt]
 git push
 
 #
+# Commit changes to several related files as a group.
+#
+git commit -m "Update navigation styling" index.html styles.css
+
+#
 # List all new or modified files to be committed
 #
 git status
