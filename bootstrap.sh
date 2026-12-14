@@ -13,28 +13,16 @@ echo "--------------------------------------------------------------------------
 sudo ./bootstrap_root.sh
 
 echo "----------------------------------------------------------------------------"
-echo "Put config/preference files in ${HOME}"
+echo "Put config/preference/hidden files in ${HOME}"
 echo "----------------------------------------------------------------------------"
-# Note: Be very careful to spell out all hidden files.. if you do not you might
-# mistakenly include "." which could overwrite the permissions on $HOME.  This
-# was noticed during unit testing.  A better technique would be to use the find
-# command with "-type f" and loop through the result copying each file and changing
-# permissions one by one.
-cp -v ./home/.vimrc ~
-cd ~
-chmod 644 .vimrc
-cd -
-#
-cp -v ./home/.inputrc ~
-cd ~
-chmod 644 .inputrc
-cd -
+find ./home -type f -exec install -v -m 644 {} ~ \;
 
 echo "----------------------------------------------------------------------------"
-echo 'Put Git "how-to" cheat sheets in ~/repos'
+echo 'Create symlinks to Git "how-to" cheat sheets in ~/repos'
 echo "----------------------------------------------------------------------------"
-cp -v ./repos/* ~/repos
-find ~/repos -maxdepth 1 -type f -exec chmod 664 {} \;
+cd ..
+find ./linux_bootstrap/repos -maxdepth 1 -type f -exec ln -sfv {} \;
+cd -
 
 echo "----------------------------------------------------------------------------"
 echo "Create SSH keys"

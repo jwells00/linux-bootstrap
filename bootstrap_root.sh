@@ -22,35 +22,25 @@ cd $(dirname ${BASH_SOURCE})
 echo "****************************************************************************"
 echo "Put common scripts in /usr/local/bin"
 echo "****************************************************************************"
-cp -v ./usr_local_bin/* /usr/local/bin
-cd /usr/local/bin
-chmod 755 big bk rotate serverinfo
-chmod 644 commonenv
-cd -
+# For each file in source dir, copy it to target dir and chmod it (install)
+find ./usr_local_bin -type f -exec install -v -m 755 {} /usr/local/bin/ \;
+# Override default permission on selected files
+chmod -v 644 /usr/local/bin/commonenv
 
 echo "****************************************************************************"
 echo "Put common scripts in /usr/local/sbin"
 echo "****************************************************************************"
-cp -v ./usr_local_sbin/* /usr/local/sbin
-cd /usr/local/sbin
-chmod 750 update_cloudflare_ips.sh
-cd -
+find ./usr_local_sbin -type f -exec install -v -m 750 {} /usr/local/sbin/ \;
 
 echo "****************************************************************************"
 echo "Put common files in /usr/local/etc"
 echo "****************************************************************************"
-cp -v ./usr_local_etc/* /usr/local/etc
-cd /usr/local/etc
-chmod 644 apache.env
-cd -
+find ./usr_local_etc -type f -exec install -v -m 644 {} /usr/local/etc/ \;
 
 echo "****************************************************************************"
 echo "Put custom environment scripts in /etc/profile.d"
 echo "****************************************************************************"
-cp -v ./etc_profile_d/* /etc/profile.d
-cd /etc/profile.d
-chmod 644 01-custom-defaults.sh ZZ-custom-overrides.sh
-cd -
+find ./etc_profile_d -type f -exec install -v -m 644 {} /etc/profile.d/ \;
 
 echo "****************************************************************************"
 echo "Change timezone to EST"
