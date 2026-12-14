@@ -59,3 +59,17 @@ git commit -m "Update navigation styling" index.html styles.css
 #
 git status
 
+# List all committed changes to a file in chronological order
+git log --reverse --follow -p -- [file.txt]
+
+# List last committed change to a file
+git log -n 1 --follow -p -- [file.txt]
+
+# List all local commits not yet pushed to remote
+git log origin/main..HEAD
+
+# List all uncommitted changes to a file in sdiff format showing full source or
+# only changed lines (assumes standard JW setup of ~/.gitconfig)
+git difftool [file.txt]
+git difftool2 [file.txt]
+
