@@ -96,7 +96,6 @@ echo "Creating initial Apache conf file for ${SITE_NAME}..."
 tee /etc/httpd/conf.d/${SITE_NAME}.conf << EOF
 <VirtualHost *:80>
     ServerName ${SITE_NAME}
-    ServerAlias ${SITE_NAME#www.}
     
     # Points directly to your isolated directory structure
     DocumentRoot ${WEBTOP}/${SITE_NAME}/html
