@@ -75,11 +75,6 @@ chmod 2750 ${WEBTOP}/${SITE_NAME}/logs
 chown ${WEBSSL}:root ${WEBTOP}/${SITE_NAME}/ssl
 chmod 0700 ${WEBTOP}/${SITE_NAME}/ssl
 
-# Go ahead and pre-create a blank private key file with strict 600 permissions
-# so acme.sh preserves them.
-sudo -u ${WEBSSL} touch ${WEBTOP}/${SITE_NAME}/ssl/${SITE_NAME}.key
-chmod 0600 ${WEBTOP}/${SITE_NAME}/ssl/${SITE_NAME}.key
-
 echo "Resulting directory structure:"
 echo
 tree ${WEBTOP}/${SITE_NAME}; echo; ls -l ${WEBTOP}/${SITE_NAME} ${WEBTOP}/${SITE_NAME}/*
@@ -101,22 +96,32 @@ echo
 echo "Creating initial Apache conf file for ${SITE_NAME}..."
 #
 # Create a VirtualHost configuration file for your new site
+# (assumes only HTTPS URLs will be supported)
 #
 cat > ${APCFG2}/${SITE_NAME}.conf << EOF
-<VirtualHost *:80>
+<VirtualHost *:443>
     ServerName ${SITE_NAME}
-    
-    # Points directly to your isolated directory structure
     DocumentRoot ${WEBTOP}/${SITE_NAME}/html
 
+    Protocols h2 http/1.1
+
+    SSLEngine on
+    SSLCertificateFile    ${WEBTOP}/${SITE_NAME}/ssl/fullchain.pem
+    SSLCertificateKeyFile ${WEBTOP}/${SITE_NAME}/ssl/privkey.pem
+
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
     <Directory ${WEBTOP}/${SITE_NAME}/html>
-        Options -Indexes +FollowSymLinks
-        AllowOverride All
+        Options -Indexes -FollowSymLinks
+        AllowOverride None
         Require all granted
     </Directory>
 
     # Logs are isolated per-site and accessible to the wcnt group
-    ErrorLog ${WEBTOP}/${SITE_NAME}/logs/error_log
+    ErrorLog  ${WEBTOP}/${SITE_NAME}/logs/error_log
     CustomLog ${WEBTOP}/${SITE_NAME}/logs/access_log combined
 </VirtualHost>
 EOF
