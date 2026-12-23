@@ -23,24 +23,24 @@ echo "**************************************************************************
 echo "Put common scripts in /usr/local/bin"
 echo "****************************************************************************"
 # For each file in source dir, copy it to target dir and chmod it (install)
-find ./usr_local_bin -type f -exec install -v -m 755 {} /usr/local/bin/ \;
+find ./usr_local_bin -type f -exec install -v -p -m 755 {} /usr/local/bin/ \;
 # Override default permission on selected files
 chmod -v 644 /usr/local/bin/commonenv
 
 echo "****************************************************************************"
 echo "Put common scripts in /usr/local/sbin"
 echo "****************************************************************************"
-find ./usr_local_sbin -type f -exec install -v -m 750 {} /usr/local/sbin/ \;
+find ./usr_local_sbin -type f -exec install -v -p -m 750 {} /usr/local/sbin/ \;
 
 echo "****************************************************************************"
 echo "Put common files in /usr/local/etc"
 echo "****************************************************************************"
-find ./usr_local_etc -type f -exec install -v -m 644 {} /usr/local/etc/ \;
+find ./usr_local_etc -type f -exec install -v -p -m 644 {} /usr/local/etc/ \;
 
 echo "****************************************************************************"
 echo "Put custom environment scripts in /etc/profile.d"
 echo "****************************************************************************"
-find ./etc_profile_d -type f -exec install -v -m 644 {} /etc/profile.d/ \;
+find ./etc_profile_d -type f -exec install -v -p -m 644 {} /etc/profile.d/ \;
 
 echo "****************************************************************************"
 echo "Change timezone to EST"
