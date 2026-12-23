@@ -27,12 +27,13 @@ if [ "$#" -ne 1 ]; then
 fi
 SITE_NAME="$1"
 
-# Check if the environment file exists
+# Check if the environment file exists and source it.
 ENV_FILE="/usr/local/etc/apache.env"
 if [ ! -f "$ENV_FILE" ]; then
     echo "Error: Environment file '$ENV_FILE' not found."
     exit 1
 fi
+source "$ENV_FILE"
 
 # Create the specific site root and an optional uploads directory to demonstrate
 # the Principle of Least Privilege by assigning everything to strictly Read-Only
@@ -71,29 +72,37 @@ chmod 2750 ${WEBTOP}/${SITE_NAME}/logs
 # Lock down the SSL directory to only ec2-user for acme.sh and root for httpd
 # since it will contain the private SSL key file.  That file should never be
 # readable by the runtime user (apache) or the content deployment user (wcnt)!
-chown ${SSLUSR}:root ${WEBTOP}/${SITE_NAME}/ssl
+chown ${WEBSSL}:root ${WEBTOP}/${SITE_NAME}/ssl
 chmod 0700 ${WEBTOP}/${SITE_NAME}/ssl
 
 # Go ahead and pre-create a blank private key file with strict 600 permissions
 # so acme.sh preserves them.
--u ${WEBSSL} touch ${WEBTOP}/${SITE_NAME}/ssl/${SITE_NAME}.key
+sudo -u ${WEBSSL} touch ${WEBTOP}/${SITE_NAME}/ssl/${SITE_NAME}.key
 chmod 0600 ${WEBTOP}/${SITE_NAME}/ssl/${SITE_NAME}.key
+
+echo "Resulting directory structure:"
+echo
+tree ${WEBTOP}/${SITE_NAME}; echo; ls -l ${WEBTOP}/${SITE_NAME} ${WEBTOP}/${SITE_NAME}/*
+echo
 
 echo "Updating SELinux config..."
 # Apply specific SELinux contexts for uploads (read/write), logs, and ssl
 # directories for proper security.
 # semanage  : Apply the httpd read/write context to the new web root recursively
 # restorecon: Apply all SELinux contexts across the new site directory immediately
+semanage fcontext -a -t var_t "${WEBTOP}/${SITE_NAME}"
+semanage fcontext -a -t httpd_sys_content_t "${WEBTOP}/${SITE_NAME}/html(/.*)?"
 semanage fcontext -a -t httpd_sys_rw_content_t "${WEBTOP}/${SITE_NAME}/html/uploads(/.*)?"
 semanage fcontext -a -t httpd_log_t "${WEBTOP}/${SITE_NAME}/logs(/.*)?"
 semanage fcontext -a -t cert_t "${WEBTOP}/${SITE_NAME}/ssl(/.*)?"
-restorecon -R -v ${WEBTOP}/${SITE_NAME}
+restorecon -R -v "${WEBTOP}/${SITE_NAME}"
 
+echo
 echo "Creating initial Apache conf file for ${SITE_NAME}..."
 #
 # Create a VirtualHost configuration file for your new site
 #
-tee /etc/httpd/conf.d/${SITE_NAME}.conf << EOF
+cat > ${APCFG2}/${SITE_NAME}.conf << EOF
 <VirtualHost *:80>
     ServerName ${SITE_NAME}
     
@@ -111,7 +120,9 @@ tee /etc/httpd/conf.d/${SITE_NAME}.conf << EOF
     CustomLog ${WEBTOP}/${SITE_NAME}/logs/access_log combined
 </VirtualHost>
 EOF
+ls -l ${APCFG2}/${SITE_NAME}.conf
 
+echo
 echo "Creating initial index.html file for ${SITE_NAME}..."
 # Create a sample index.html file for quick test
 cat > ${WEBTOP}/${SITE_NAME}/html/index.html << EOF
@@ -131,18 +142,19 @@ cat > ${WEBTOP}/${SITE_NAME}/html/index.html << EOF
 </html>
 EOF
 
-echo "Bouncing Apache..."
 #
 # Activate the Site
 #
 # Test the Apache configuration syntax for errors
+echo "Checking Apache config syntax..."
 apachectl configtest
 
 # If the syntax is OK, gracefully reload Apache to apply the new site without downtime
+echo "Bouncing Apache..."
 systemctl reload httpd
 
 echo
-echo "Success: Website ${SITE_NAME} created successfully."
+echo "Success!  Website ${SITE_NAME} created successfully."
 echo
 echo "You can test it right now from your browser (assuming DNS entries have been made)"
 echo "to ensure the plumbing is working, and then publish your actual website content here:"
